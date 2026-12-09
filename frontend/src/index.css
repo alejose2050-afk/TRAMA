@@ -375,3 +375,73 @@ body {
   color: var(--trama-text-muted);
   font-size: 0.85rem;
 }
+
+/* Landing / Vista previa del Visitante */
+.hero-grid-2col {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 28px;
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .hero-grid-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.showcase-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  backdrop-filter: blur(6px);
+}
+
+.showcase-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 0.88rem;
+  color: #e2e8f0;
+}
+
+.showcase-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.step-card {
+  background: #ffffff;
+  border: 1px solid var(--trama-border);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.step-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--trama-cobalt);
+  color: #ffffff;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.step-card.step-amber .step-badge {
+  background: var(--trama-amber);
+  color: var(--trama-navy-deep);
+}
