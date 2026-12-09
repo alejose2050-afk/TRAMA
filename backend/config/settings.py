@@ -6,6 +6,7 @@ definidas en compose.yaml y el archivo .env local.
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 # Ruta base del proyecto (directorio que contiene manage.py)
@@ -45,9 +46,12 @@ INSTALLED_APPS = [
     # Librerías de terceros
     'rest_framework',
     'corsheaders',
+    'drf_spectacular',
 
     # Apps del proyecto
     'users',
+    'resources',
+    'loans',
 ]
 
 
@@ -154,16 +158,40 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',
+    'http://127.0.0.1:5173',
 ]
+CORS_ALLOW_CREDENTIALS = True
 
 
 # --- Django REST Framework ---
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+
+# --- Simple JWT ---
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=2),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': False,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+
+# --- Documentación OpenAPI / Swagger ---
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'TRAMA API',
+    'DESCRIPTION': 'API REST para la Plataforma Integral de Gestión y Articulación de Recursos Universitarios.',
+    'VERSION': '2.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
 }

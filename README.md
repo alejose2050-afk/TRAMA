@@ -100,30 +100,21 @@ La construcción del código se ejecutó de forma incremental y verificada en ca
 
 ---
 
-## 4. Estado Actual: Versión 1.0 Implementada
+## 4. Estado Actual: Fase 2 Implementada (DRF + JWT + Vite/React)
 
-La **Versión 1.0 de TRAMA** se encuentra completamente desplegada y funcional, cumpliendo con la totalidad de los objetivos de la primera fase:
+La **Fase 2 de TRAMA** evoluciona la plataforma hacia una arquitectura desacoplada con **APIs REST en Django REST Framework** y un **Frontend SPA en Vite.js + React 19**:
 
-* [x] **Stack de Desarrollo Completo (Pauta B.1):** Python 3.12, Django 5.2, PostgreSQL 17, Docker Compose y **Vite.js + React 19** en `frontend/` configurados e integrados en el repositorio.
-* [x] **Presentación Unificada de Interfaz:** Para garantizar claridad durante la evaluación y evitar la confusión de dos interfaces web simultáneas, la plataforma se presenta de manera unificada a través del servicio web principal en el puerto `8000`, manteniendo los componentes y estructura de Vite.js listos en el proyecto.
-* [x] **Infraestructura Contenerizada (Docker):** Orquestación integral de servicios en Docker (`trama-backend` y `trama-db`), con arranque limpio y persistencia de datos.
-* [x] **Automatización de Base de Datos y Datos de Prueba:** Migraciones automáticas aplicadas al encender el contenedor y precarga inmediata de usuarios de prueba desde `initial_users.json`.
-* [x] **Módulo de Usuarios (`users` — Pauta B.6):**
-  * Modelo `User` personalizado heredando de `AbstractUser` con soporte para roles (`admin`, `manager`, `user`, `visitor`).
-  * Modelo `Profile` con cédula, teléfono, facultad y descripción académica.
-  * Formulario de Registro con validación de correo y contraseñas.
-  * Formulario de Inicio de Sesión y cierre de sesión seguro.
-  * Vista de Perfil de Usuario para actualización de datos.
-* [x] **Django Admin Institucional (Pauta B.7):**
-  * Personalizado bajo el título **`TRAMA — Administración Universitaria`**.
-  * Edición de usuarios con formulario inline del perfil académico.
-  * Filtros por rol, estado activo y staff; buscador por correo, usuario y nombre.
-* [x] **Vistas y Plantillas Adaptativas según Roles (Pauta B.8):**
-  * **Visitante:** Landing page con catálogo público y presentación de la red académica.
-  * **Estudiante / Usuario:** Panel con resumen de solicitudes, préstamos activos y recursos asignados.
-  * **Gestor / Docente:** Bandeja de gestión para aprobación o rechazo de solicitudes de proyectos.
-  * **Administrador:** Consola de supervisión con métricas de la base de datos y acceso al panel administrativo.
-* [x] **Identidad Visual Universitaria:** Paleta cromática equilibrada (Cobalto `#2563EB`, Ámbar `#F59E0B`, Azul Noche `#0B192C`), tipografía *Plus Jakarta Sans* y hoja de estilos `trama.css` modular y optimizada.
+* [x] **Backend API REST (`users`, `resources`, `loans`):**
+  * **Autenticación JWT (`djangorestframework-simplejwt`):** Endpoints `/api/auth/login/`, `/api/auth/refresh/`, `/api/auth/register/` (restringido de forma segura al rol Estudiante) y `/api/auth/me/`.
+  * **Seguridad RBAC (`BasePermission`):** Permisos estrictos por rol (`IsAdminRole`, `IsManagerOrAdmin`) y prevención de escalamiento de privilegios.
+  * **Inventario Real (`resources`):** Categorías y recursos universitarios persistentes en PostgreSQL 17, con fixture inicial `initial_resources.json`.
+  * **Solicitudes y Préstamos (`loans`):** Validación transaccional de horarios (previene cruces de reservas) y acciones de flujo (`approve`, `reject`, `return`, `cancel`).
+  * **Documentación Interactiva (`drf-spectacular`):** Esquema OpenAPI 3 y **Swagger UI** en `/api/docs/`.
+* [x] **Frontend SPA con Vite.js y React 19 (Puerto `5173`):**
+  * Catálogo público con búsqueda y filtro por categoría consumiendo `/api/resources/`.
+  * Inicio de sesión, registro, edición de perfil y paneles adaptativos por rol (Estudiante, Gestor/Docente y Administrador) consumiendo las APIs de Django con renovación automática de tokens JWT.
+  * Gestión de usuarios y roles integrada directamente en el panel del Administrador en React, eliminando la necesidad de exponer enlaces al panel de Django en la interfaz.
+* [x] **Infraestructura Contenerizada (Docker):** Orquestación completa de `trama-db` (PostgreSQL 17), `trama-backend` (Django + DRF en `8000`) y `trama-frontend` (Vite + React en `5173`).
 
 ---
 
@@ -163,13 +154,12 @@ Para facilitar la evaluación y demostración interactiva de los diferentes nive
    ```bash
    docker compose ps
    ```
-   *Deberá observar `trama-backend` (puerto `8000`) y `trama-db` (puerto `5432`) en estado activo (`Up`).*
+   *Deberá observar `trama-backend` (puerto `8000`), `trama-db` (puerto `5432`) y `trama-frontend` (puerto `5173`) en estado activo (`Up`).*
 
-4. **Acceder a la plataforma web única:**
-   * **Plataforma Web TRAMA:** [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
-   * **Panel Administrativo (Django Admin):** [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
-
-   *(El módulo `frontend/` basado en Vite.js y React se encuentra listo en el repositorio para futuras expansiones como SPA).*
+4. **Acceder a la plataforma y documentación:**
+   * **Aplicación Web Principal (Vite.js + React):** [http://127.0.0.1:5173/](http://127.0.0.1:5173/)
+   * **Documentación Interactiva de APIs (Swagger UI):** [http://127.0.0.1:8000/api/docs/](http://127.0.0.1:8000/api/docs/)
+   * **Esquema OpenAPI:** [http://127.0.0.1:8000/api/schema/](http://127.0.0.1:8000/api/schema/)
 
 5. **Detener los servicios cuando sea necesario:**
    ```bash

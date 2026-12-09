@@ -1,0 +1,117 @@
+[
+  {
+    "model": "resources.category",
+    "pk": 1,
+    "fields": {
+      "name": "Video Beams y Audiovisual",
+      "slug": "audiovisual",
+      "description": "Proyectores de video, cornetas amplificadas y punteros láser para defensas y clases.",
+      "icon": "projector"
+    }
+  },
+  {
+    "model": "resources.category",
+    "pk": 2,
+    "fields": {
+      "name": "Laboratorios de Computación",
+      "slug": "laboratorios",
+      "description": "Salas de cómputo y laboratorio de redes para prácticas de programación y sistemas.",
+      "icon": "laptop"
+    }
+  },
+  {
+    "model": "resources.category",
+    "pk": 3,
+    "fields": {
+      "name": "Espacios y Auditorios",
+      "slug": "espacios",
+      "description": "Auditorios y salones de usos múltiples para ponencias, defensas y eventos.",
+      "icon": "building"
+    }
+  },
+  {
+    "model": "resources.category",
+    "pk": 4,
+    "fields": {
+      "name": "Conectividad y Accesorios",
+      "slug": "accesorios",
+      "description": "Regletas, extensiones eléctricas, cables de red y adaptadores HDMI para talleres.",
+      "icon": "archive"
+    }
+  },
+  {
+    "model": "resources.resource",
+    "pk": 1,
+    "fields": {
+      "name": "Video Beam Epson PowerLite",
+      "code": "VB-001",
+      "category": 1,
+      "location": "Pabellón 1 - Coordinación",
+      "description": "Proyector HDMI/VGA de 3600 lúmenes ideal para defensas de proyecto.",
+      "status": "available",
+      "manager": 7,
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-11-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "resources.resource",
+    "pk": 2,
+    "fields": {
+      "name": "Laboratorio de Computación 2",
+      "code": "LAB-002",
+      "category": 2,
+      "location": "Edificio de Aulas - Piso 1",
+      "description": "Sala equipada con 24 estaciones de trabajo y red cableada.",
+      "status": "available",
+      "manager": 7,
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-11-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "resources.resource",
+    "pk": 3,
+    "fields": {
+      "name": "Auditorio Central",
+      "code": "ESP-001",
+      "category": 3,
+      "location": "Bloque Administrativo",
+      "description": "Espacio con capacidad para 180 personas, sonido y pantalla gigante.",
+      "status": "available",
+      "manager": 7,
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-11-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "resources.resource",
+    "pk": 4,
+    "fields": {
+      "name": "Regleta 6 Tomas y Extensión 10m",
+      "code": "ACC-005",
+      "category": 4,
+      "location": "Soporte Técnico - PB",
+      "description": "Kit de alimentación eléctrica con supresor de picos para talleres.",
+      "status": "available",
+      "manager": 7,
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-11-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "resources.resource",
+    "pk": 5,
+    "fields": {
+      "name": "Puntero Láser Inalámbrico",
+      "code": "VB-008",
+      "category": 1,
+      "location": "Sala de Profesores",
+      "description": "Presentador USB inalámbrico de largo alcance para exposiciones.",
+      "status": "available",
+      "manager": 7,
+      "created_at": "2026-11-01T10:00:00Z",
+      "updated_at": "2026-11-01T10:00:00Z"
+    }
+  }
+]

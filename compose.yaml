@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
     command: >
       sh -c "python manage.py migrate &&
-             python manage.py loaddata initial_users &&
+             python manage.py loaddata initial_users initial_resources &&
              python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ./backend:/app
@@ -46,6 +46,20 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # --- Frontend Vite.js + React ---
+  frontend:
+    build:
+      context: ./frontend
+    container_name: trama-frontend
+    restart: unless-stopped
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
 
 volumes:
   postgres_data:
