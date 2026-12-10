@@ -9,23 +9,29 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from resources.models import Resource
-from users.permissions import IsManagerOrAdmin
+from users.permissions import IsManagerOrAdmin, IsStudentRole
 
 from .models import LoanRequest
-from .serializers import LoanActionSerializer, LoanRequestSerializer
+from .serializers import LoanActionSerializer, LoanAssignSerializer, LoanRequestSerializer
 
 
 class LoanRequestViewSet(viewsets.ModelViewSet):
     """
-    Gestión de solicitudes de préstamo.
-    - Estudiantes ven y crean sus propias solicitudes.
-    - Docentes/Gestores ven solicitudes de los recursos a su cargo y pueden aprobar/rechazar/devolver.
-    - Administradores ven y gestionan todas las solicitudes.
+    Gestión de solicitudes de préstamo y asignación de actividades.
+    - Estudiantes: únicos solicitantes de recursos (POST /api/loans/) y ven sus solicitudes.
+    - Docentes/Gestores: montan actividades y asignan recursos a estudiantes (POST /api/loans/assign/),
+      y aprueban/rechazan/reciben devoluciones de solicitudes.
+    - Administradores: supervisan todas las solicitudes.
     """
 
     serializer_class = LoanRequestSerializer
     permission_classes = [IsAuthenticated]
     http_method_names = ['get', 'post', 'head', 'options']
+
+    def get_permissions(self):
+        if self.action == 'create':
+            return [IsStudentRole()]
+        return super().get_permissions()
 
     def get_queryset(self):
         user = self.request.user
@@ -49,6 +55,30 @@ class LoanRequestViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(requester=self.request.user, status=LoanRequest.Status.PENDING)
+
+    @extend_schema(request=LoanAssignSerializer, responses=LoanRequestSerializer)
+    @action(detail=False, methods=['post'], permission_classes=[IsManagerOrAdmin])
+    def assign(self, request):
+        """Permite a un Docente/Gestor montar una actividad académica y asignar un recurso a un estudiante."""
+        serializer = LoanAssignSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        student = serializer.validated_data.pop('student_id')
+
+        with transaction.atomic():
+            resource = Resource.objects.select_for_update().get(pk=serializer.validated_data['resource'].id)
+            loan = LoanRequest.objects.create(
+                requester=student,
+                resource=resource,
+                activity_title=serializer.validated_data['activity_title'],
+                purpose=serializer.validated_data.get('purpose', ''),
+                start_datetime=serializer.validated_data['start_datetime'],
+                end_datetime=serializer.validated_data['end_datetime'],
+                status=LoanRequest.Status.APPROVED,
+                reviewed_by=request.user,
+                review_notes='Actividad y recurso asignados directamente por el docente.',
+            )
+
+        return Response(LoanRequestSerializer(loan).data, status=status.HTTP_201_CREATED)
 
     @extend_schema(request=LoanActionSerializer, responses=LoanRequestSerializer)
     @action(detail=True, methods=['post'], permission_classes=[IsManagerOrAdmin])

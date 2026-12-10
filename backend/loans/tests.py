@@ -102,3 +102,27 @@ class LoanWorkflowTests(APITestCase):
         )
         self.assertEqual(ok_reject.status_code, status.HTTP_200_OK)
         self.assertEqual(ok_reject.data['status'], LoanRequest.Status.REJECTED)
+
+    def test_only_student_can_request_and_manager_can_assign(self):
+        # Un docente no debe usar el endpoint de solicitud de estudiante
+        self.client.force_authenticate(user=self.manager)
+        forbidden_create = self.client.post('/api/loans/', {
+            'resource': self.resource.id,
+            'activity_title': 'Solicitud indebida',
+            'start_datetime': self.start.isoformat(),
+            'end_datetime': self.end.isoformat(),
+        }, format='json')
+        self.assertEqual(forbidden_create.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Un docente sí puede montar una actividad y asignar el recurso a un estudiante
+        assign_res = self.client.post('/api/loans/assign/', {
+            'student_id': self.student.id,
+            'resource': self.resource.id,
+            'activity_title': 'Práctica Guiada de Laboratorio',
+            'purpose': 'Asignación directa del profesor',
+            'start_datetime': self.start.isoformat(),
+            'end_datetime': self.end.isoformat(),
+        }, format='json')
+        self.assertEqual(assign_res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(assign_res.data['status'], LoanRequest.Status.APPROVED)
+        self.assertEqual(assign_res.data['requester'], self.student.id)

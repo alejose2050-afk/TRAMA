@@ -10,6 +10,7 @@ from .api_views import (
     CustomTokenObtainPairView,
     MeAPIView,
     RegisterAPIView,
+    StudentListAPIView,
     UserAdminViewSet,
 )
 
@@ -21,5 +22,6 @@ urlpatterns = [
     path('refresh/', TokenRefreshView.as_view(), name='api-refresh'),
     path('register/', RegisterAPIView.as_view(), name='api-register'),
     path('me/', MeAPIView.as_view(), name='api-me'),
+    path('students/', StudentListAPIView.as_view(), name='api-students'),
     path('', include(router.urls)),
 ]

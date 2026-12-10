@@ -20,12 +20,23 @@ export default function DashboardPage() {
   const [loans, setLoans] = useState([]);
   const [resources, setResources] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [students, setStudents] = useState([]);
   const [managedUsers, setManagedUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
-  // Formulario nueva solicitud (Estudiante / Usuario)
+  // Formulario nueva solicitud (Exclusivo para Estudiantes)
   const [loanForm, setLoanForm] = useState({
+    resource: preselectedResource,
+    activity_title: '',
+    purpose: '',
+    start_datetime: '',
+    end_datetime: '',
+  });
+
+  // Formulario montar actividad y asignar recurso (Exclusivo para Docente / Admin)
+  const [assignForm, setAssignForm] = useState({
+    student_id: '',
     resource: preselectedResource,
     activity_title: '',
     purpose: '',
@@ -54,6 +65,10 @@ export default function DashboardPage() {
       setResources(resourcesData);
       setCategories(categoriesData);
 
+      if (user.role === 'manager' || user.role === 'admin') {
+        const studentsData = await authService.listStudents();
+        setStudents(studentsData);
+      }
       if (user.role === 'admin') {
         const usersData = await authService.listUsers();
         setManagedUsers(usersData);
@@ -81,6 +96,25 @@ export default function DashboardPage() {
       });
       setLoanForm({ resource: '', activity_title: '', purpose: '', start_datetime: '', end_datetime: '' });
       setFeedback({ type: 'success', text: 'Solicitud de préstamo enviada correctamente.' });
+      loadDashboardData();
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message });
+    }
+  };
+
+  const handleAssignLoan = async (e) => {
+    e.preventDefault();
+    setFeedback({ type: '', text: '' });
+    try {
+      await loansService.assignLoan({
+        ...assignForm,
+        student_id: Number(assignForm.student_id),
+        resource: Number(assignForm.resource),
+        start_datetime: new Date(assignForm.start_datetime).toISOString(),
+        end_datetime: new Date(assignForm.end_datetime).toISOString(),
+      });
+      setAssignForm({ student_id: '', resource: '', activity_title: '', purpose: '', start_datetime: '', end_datetime: '' });
+      setFeedback({ type: 'success', text: 'Actividad montada y recurso asignado al estudiante.' });
       loadDashboardData();
     } catch (err) {
       setFeedback({ type: 'error', text: err.message });
@@ -215,14 +249,14 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Formulario para solicitar recurso (Disponible para Estudiante y roles autenticados) */}
-      {user.role !== 'visitor' && (
+      {/* Formulario para solicitar recurso (Únicamente Estudiantes) */}
+      {user.role === 'user' && (
         <div className="card" style={{ marginBottom: '28px' }}>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '14px' }}>Nueva Solicitud de Recurso</h2>
           <form onSubmit={handleCreateLoan}>
             <div className="form-row">
               <div className="form-group">
-                <label className="form-label" htmlFor="loan-resource">Recurso</label>
+                <label className="form-label" htmlFor="loan-resource">Herramienta / Recurso</label>
                 <select
                   id="loan-resource"
                   className="form-select"
@@ -230,7 +264,7 @@ export default function DashboardPage() {
                   onChange={(e) => setLoanForm((p) => ({ ...p, resource: e.target.value }))}
                   required
                 >
-                  <option value="">Selecciona un recurso disponible...</option>
+                  <option value="">Selecciona una herramienta o recurso disponible...</option>
                   {resources
                     .filter((r) => r.status === 'available')
                     .map((r) => (
@@ -245,7 +279,7 @@ export default function DashboardPage() {
                 <input
                   id="loan-activity"
                   className="form-input"
-                  placeholder="Ej. Defensa de Proyecto / Taller de Redes"
+                  placeholder="Ej. Práctica de Electrónica / Proyecto de Grado"
                   value={loanForm.activity_title}
                   onChange={(e) => setLoanForm((p) => ({ ...p, activity_title: e.target.value }))}
                   required
@@ -291,6 +325,109 @@ export default function DashboardPage() {
 
             <button type="submit" className="btn btn-primary">
               Enviar Solicitud
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Formulario para montar actividad y asignar recurso a un estudiante (Docente / Admin) */}
+      {isManagerOrAdmin && (
+        <div className="card" style={{ marginBottom: '28px' }}>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '6px' }}>
+            Montar Actividad y Asignar Recurso a Estudiante
+          </h2>
+          <p style={{ fontSize: '0.88rem', color: 'var(--trama-text-muted)', marginBottom: '16px' }}>
+            Como docente o coordinador, puedes crear una actividad académica y asignar directamente la herramienta o recurso requerido a un estudiante.
+          </p>
+          <form onSubmit={handleAssignLoan}>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label" htmlFor="assign-student">Estudiante asignado</label>
+                <select
+                  id="assign-student"
+                  className="form-select"
+                  value={assignForm.student_id}
+                  onChange={(e) => setAssignForm((p) => ({ ...p, student_id: e.target.value }))}
+                  required
+                >
+                  <option value="">Selecciona un estudiante...</option>
+                  {students.map((st) => (
+                    <option key={st.id} value={st.id}>
+                      {st.first_name} {st.last_name} ({st.email})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="assign-resource">Herramienta / Recurso</label>
+                <select
+                  id="assign-resource"
+                  className="form-select"
+                  value={assignForm.resource}
+                  onChange={(e) => setAssignForm((p) => ({ ...p, resource: e.target.value }))}
+                  required
+                >
+                  <option value="">Selecciona una herramienta o recurso...</option>
+                  {resources
+                    .filter((r) => r.status === 'available')
+                    .map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name} ({r.code}) — {r.location}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label" htmlFor="assign-activity">Nombre de la actividad</label>
+                <input
+                  id="assign-activity"
+                  className="form-input"
+                  placeholder="Ej. Taller Práctico de Circuitos / Evaluación de Proyecto"
+                  value={assignForm.activity_title}
+                  onChange={(e) => setAssignForm((p) => ({ ...p, activity_title: e.target.value }))}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="assign-start">Fecha y hora de inicio</label>
+                <input
+                  id="assign-start"
+                  type="datetime-local"
+                  className="form-input"
+                  value={assignForm.start_datetime}
+                  onChange={(e) => setAssignForm((p) => ({ ...p, start_datetime: e.target.value }))}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="assign-end">Fecha y hora de entrega</label>
+                <input
+                  id="assign-end"
+                  type="datetime-local"
+                  className="form-input"
+                  value={assignForm.end_datetime}
+                  onChange={(e) => setAssignForm((p) => ({ ...p, end_datetime: e.target.value }))}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="assign-purpose">Instrucciones o propósito</label>
+              <input
+                id="assign-purpose"
+                className="form-input"
+                placeholder="Indicaciones para el estudiante"
+                value={assignForm.purpose}
+                onChange={(e) => setAssignForm((p) => ({ ...p, purpose: e.target.value }))}
+              />
+            </div>
+
+            <button type="submit" className="btn btn-primary">
+              Asignar Actividad y Recurso
             </button>
           </form>
         </div>
@@ -405,7 +542,7 @@ export default function DashboardPage() {
                 <input
                   id="res-code"
                   className="form-input"
-                  placeholder="Ej. VB-010"
+                  placeholder="Ej. HER-010"
                   value={resourceForm.code}
                   onChange={(e) => setResourceForm((p) => ({ ...p, code: e.target.value }))}
                   required

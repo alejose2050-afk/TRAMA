@@ -98,3 +98,22 @@ class LoanActionSerializer(serializers.Serializer):
     """Serializer auxiliar para observaciones en acciones de revisión."""
 
     review_notes = serializers.CharField(required=False, allow_blank=True, default='')
+
+
+class LoanAssignSerializer(LoanRequestSerializer):
+    """Serializer para que un Docente/Gestor monte una actividad y asigne un recurso a un estudiante."""
+
+    student_id = serializers.IntegerField(write_only=True)
+
+    class Meta(LoanRequestSerializer.Meta):
+        fields = LoanRequestSerializer.Meta.fields + ['student_id']
+
+    def validate_student_id(self, value):
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        try:
+            student = User.objects.get(pk=value, role='user', is_active=True)
+        except User.DoesNotExist:
+            raise serializers.ValidationError('El estudiante seleccionado no existe o no está activo.')
+        return student
+

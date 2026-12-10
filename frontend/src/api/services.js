@@ -23,6 +23,8 @@ export const authService = {
 
   listUsers: () => apiRequest('/auth/manage/'),
 
+  listStudents: () => apiRequest('/auth/students/'),
+
   updateUser: (id, payload) =>
     apiRequest(`/auth/manage/${id}/`, {
       method: 'PATCH',
@@ -62,6 +64,12 @@ export const loansService = {
 
   createLoan: (payload) =>
     apiRequest('/loans/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  assignLoan: (payload) =>
+    apiRequest('/loans/assign/', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),

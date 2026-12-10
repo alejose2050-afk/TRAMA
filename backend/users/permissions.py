@@ -31,3 +31,17 @@ class IsManagerOrAdmin(BasePermission):
             and user.is_authenticated
             and (user.role in ('manager', 'admin') or user.is_superuser)
         )
+
+
+class IsStudentRole(BasePermission):
+    """Permite solicitar recursos únicamente a usuarios con rol 'user' (Estudiante)."""
+
+    message = 'Únicamente los estudiantes pueden registrar solicitudes de préstamo.'
+
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(
+            user
+            and user.is_authenticated
+            and user.role == 'user'
+        )

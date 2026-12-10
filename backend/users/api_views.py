@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-from .permissions import IsAdminRole
+from .permissions import IsAdminRole, IsManagerOrAdmin
 from .serializers import (
     AdminUserSerializer,
     CustomTokenObtainPairSerializer,
@@ -68,3 +68,13 @@ class UserAdminViewSet(viewsets.ModelViewSet):
     serializer_class = AdminUserSerializer
     permission_classes = [IsAdminRole]
     http_method_names = ['get', 'patch', 'head', 'options']
+
+
+class StudentListAPIView(generics.ListAPIView):
+    """Lista de estudiantes activos para que Docentes/Gestores puedan asignar actividades y recursos."""
+
+    serializer_class = AdminUserSerializer
+    permission_classes = [IsManagerOrAdmin]
+
+    def get_queryset(self):
+        return User.objects.select_related('profile').filter(role='user', is_active=True).order_by('first_name', 'last_name')

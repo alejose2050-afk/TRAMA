@@ -74,8 +74,8 @@ export default function CatalogPage() {
               Articulando recursos y proyectos en el campus universitario.
             </h1>
             <p style={{ color: '#cbd5e1', marginBottom: '22px' }}>
-              TRAMA centraliza la consulta de video beams, laboratorios de computación, auditorios y accesorios para
-              estudiantes, docentes y coordinaciones académicas.
+              TRAMA articula y centraliza el acceso a múltiples herramientas técnicas, materiales, equipos y espacios
+              académicos para impulsar las actividades y proyectos de los estudiantes universitarios.
             </p>
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
               {user ? (
@@ -177,7 +177,7 @@ export default function CatalogPage() {
               id="search-input"
               type="text"
               className="form-input"
-              placeholder="Ej. Video Beam, LAB-002, Auditorio..."
+              placeholder="Ej. Kit de Electrónica, Herramienta, Taller..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -275,7 +275,7 @@ export default function CatalogPage() {
               1. Ubica el recurso
             </h3>
             <p style={{ fontSize: '0.88rem', color: 'var(--trama-text-muted)' }}>
-              Consulta en el catálogo el video beam, laboratorio o auditorio disponible para tu actividad.
+              Consulta en el catálogo la herramienta, kit de trabajo, equipo o espacio disponible para tu actividad.
             </p>
           </div>
 
