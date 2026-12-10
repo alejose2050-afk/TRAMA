@@ -1,13 +1,20 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import CatalogPage from './pages/CatalogPage';
 import DashboardPage from './pages/DashboardPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import ProfilePage from './pages/ProfilePage';
 import RegisterPage from './pages/RegisterPage';
+
+function GuestOnlyRoute({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (user) return <Navigate to="/panel" replace />;
+  return children;
+}
 
 export default function App() {
   return (
@@ -17,9 +24,30 @@ export default function App() {
           <Navbar />
           <main style={{ flex: 1 }}>
             <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/registro" element={<RegisterPage />} />
+              <Route
+                path="/"
+                element={
+                  <GuestOnlyRoute>
+                    <HomePage />
+                  </GuestOnlyRoute>
+                }
+              />
+              <Route
+                path="/login"
+                element={
+                  <GuestOnlyRoute>
+                    <LoginPage />
+                  </GuestOnlyRoute>
+                }
+              />
+              <Route
+                path="/registro"
+                element={
+                  <GuestOnlyRoute>
+                    <RegisterPage />
+                  </GuestOnlyRoute>
+                }
+              />
               <Route
                 path="/catalogo"
                 element={

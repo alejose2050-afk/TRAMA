@@ -14,7 +14,7 @@ export default function Navbar() {
     <header className="trama-navbar">
       <div className="trama-container">
         <div className="trama-navbar-inner">
-          <Link to="/" className="trama-brand">
+          <Link to={user ? '/panel' : '/'} className="trama-brand">
             <img src="/trama_logo.png" alt="Logo TRAMA" className="trama-brand-logo" />
             <div>
               <span className="trama-brand-title">
@@ -25,18 +25,14 @@ export default function Navbar() {
           </Link>
 
           <ul className="trama-nav-links">
-            <li>
-              <NavLink to="/" className="trama-nav-link" end>
-                Inicio
-              </NavLink>
-            </li>
-            {user && (
+            {!user ? (
+              <li>
+                <NavLink to="/" className="trama-nav-link" end>
+                  Inicio
+                </NavLink>
+              </li>
+            ) : (
               <>
-                <li>
-                  <NavLink to="/catalogo" className="trama-nav-link">
-                    Catálogo
-                  </NavLink>
-                </li>
                 <li>
                   <NavLink to="/panel" className="trama-nav-link">
                     {user.role === 'admin'
@@ -44,6 +40,11 @@ export default function Navbar() {
                       : user.role === 'manager'
                         ? 'Gestión Docente'
                         : 'Mis Préstamos'}
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/catalogo" className="trama-nav-link">
+                    Catálogo
                   </NavLink>
                 </li>
               </>
