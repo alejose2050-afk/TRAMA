@@ -27,19 +27,26 @@ export default function Navbar() {
           <ul className="trama-nav-links">
             <li>
               <NavLink to="/" className="trama-nav-link" end>
-                Catálogo
+                Inicio
               </NavLink>
             </li>
             {user && (
-              <li>
-                <NavLink to="/panel" className="trama-nav-link">
-                  {user.role === 'admin'
-                    ? 'Consola Admin'
-                    : user.role === 'manager'
-                      ? 'Gestión Docente'
-                      : 'Mis Préstamos'}
-                </NavLink>
-              </li>
+              <>
+                <li>
+                  <NavLink to="/catalogo" className="trama-nav-link">
+                    Catálogo
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/panel" className="trama-nav-link">
+                    {user.role === 'admin'
+                      ? 'Consola Admin'
+                      : user.role === 'manager'
+                        ? 'Gestión Docente'
+                        : 'Mis Préstamos'}
+                  </NavLink>
+                </li>
+              </>
             )}
           </ul>
 

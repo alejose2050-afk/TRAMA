@@ -36,10 +36,14 @@ class ResourceAPITests(APITestCase):
             manager=self.manager,
         )
 
-    def test_public_can_list_resources(self):
-        res = self.client.get('/api/resources/')
-        self.assertEqual(res.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(res.data), 1)
+    def test_catalog_requires_authentication(self):
+        anon_res = self.client.get('/api/resources/')
+        self.assertEqual(anon_res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        self.client.force_authenticate(user=self.student)
+        auth_res = self.client.get('/api/resources/')
+        self.assertEqual(auth_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(auth_res.data), 1)
 
     def test_student_cannot_create_resource(self):
         self.client.force_authenticate(user=self.student)

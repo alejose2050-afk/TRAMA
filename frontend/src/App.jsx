@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import CatalogPage from './pages/CatalogPage';
 import DashboardPage from './pages/DashboardPage';
+import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import ProfilePage from './pages/ProfilePage';
 import RegisterPage from './pages/RegisterPage';
@@ -16,9 +17,17 @@ export default function App() {
           <Navbar />
           <main style={{ flex: 1 }}>
             <Routes>
-              <Route path="/" element={<CatalogPage />} />
+              <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/registro" element={<RegisterPage />} />
+              <Route
+                path="/catalogo"
+                element={
+                  <ProtectedRoute>
+                    <CatalogPage />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/panel"
                 element={

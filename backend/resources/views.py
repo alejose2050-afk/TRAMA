@@ -2,7 +2,7 @@
 
 from django.db.models import Q
 from rest_framework import viewsets
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from users.permissions import IsManagerOrAdmin
 
@@ -11,7 +11,7 @@ from .serializers import CategorySerializer, ResourceSerializer
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
-    """Listado público de categorías; creación y edición solo para Gestor o Admin."""
+    """Listado público de categorías para resumen; creación y edición solo para Gestor o Admin."""
 
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
@@ -23,7 +23,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
 
 
 class ResourceViewSet(viewsets.ModelViewSet):
-    """Catálogo público de recursos; gestión CRUD solo para Gestor o Admin."""
+    """Catálogo detallado para usuarios autenticados; gestión CRUD solo para Gestor o Admin."""
 
     serializer_class = ResourceSerializer
 
@@ -47,7 +47,7 @@ class ResourceViewSet(viewsets.ModelViewSet):
 
     def get_permissions(self):
         if self.action in ('list', 'retrieve'):
-            return [AllowAny()]
+            return [IsAuthenticated()]
         return [IsManagerOrAdmin()]
 
     def perform_create(self, serializer):
