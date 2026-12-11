@@ -57,12 +57,31 @@
   }
 },
 {
+  "model": "users.user",
+  "pk": 9,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$9rmT6njg7ahRKMysTgxRxL$jLoitKaKncsBekXYlclUfLpSOwUkB27x5Kx3Ru8jV0A=",
+    "last_login": null,
+    "is_superuser": false,
+    "username": "rduque",
+    "first_name": "Rina",
+    "last_name": "Duque",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-12-10T20:00:00.000Z",
+    "email": "rina.duque@gmail.com",
+    "role": "manager",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
   "model": "users.profile",
   "pk": 6,
   "fields": {
     "user": 6,
     "phone": "",
-    "department": "",
+    "department": "Administración del Sistema",
     "bio": ""
   }
 },
@@ -72,8 +91,8 @@
   "fields": {
     "user": 7,
     "phone": "",
-    "department": "",
-    "bio": ""
+    "department": "Desarrollo de aplicaciones 1",
+    "bio": "Docente encargado de Desarrollo de aplicaciones 1."
   }
 },
 {
@@ -82,8 +101,18 @@
   "fields": {
     "user": 8,
     "phone": "",
-    "department": "",
+    "department": "Ingeniería Informática",
     "bio": ""
+  }
+},
+{
+  "model": "users.profile",
+  "pk": 9,
+  "fields": {
+    "user": 9,
+    "phone": "",
+    "department": "Gerencia y Mercadeo",
+    "bio": "Docente encargada de Gerencia y Mercadeo."
   }
 }
 ]

@@ -1,4 +1,4 @@
-"""Pruebas de API, flujo de aprobación y prevención de conflictos para loans."""
+"""Pruebas de API, inscripción por materia, flujo de aprobación y prevención de conflictos para loans."""
 
 from datetime import timedelta
 
@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from resources.models import Category, Resource
+from resources.models import Category, Resource, Subject
 
 from .models import LoanRequest
 
@@ -24,6 +24,14 @@ class LoanWorkflowTests(APITestCase):
             last_name='Barrios',
             role=User.Role.MANAGER,
         )
+        self.other_manager = User.objects.create_user(
+            email='rina_loan@gmail.com',
+            username='rina_loan',
+            password='Password123!',
+            first_name='Rina',
+            last_name='Duque',
+            role=User.Role.MANAGER,
+        )
         self.student = User.objects.create_user(
             email='est_loan@gmail.com',
             username='est_loan',
@@ -32,16 +40,49 @@ class LoanWorkflowTests(APITestCase):
             last_name='Silva',
             role=User.Role.USER,
         )
-        cat = Category.objects.create(name='Laboratorios', slug='laboratorios')
+        cat = Category.objects.create(name='Herramientas', slug='herramientas')
+        self.subject = Subject.objects.create(
+            name='Desarrollo de aplicaciones 1',
+            code='DA-101',
+            teacher=self.manager,
+        )
+        self.subject.students.add(self.student)
+
+        self.other_subject = Subject.objects.create(
+            name='Gerencia y Mercadeo',
+            code='GM-201',
+            teacher=self.other_manager,
+        )
+
         self.resource = Resource.objects.create(
-            name='Lab 1',
-            code='LAB-01',
+            name='Kit Electrónica',
+            code='HER-01',
             category=cat,
+            subject=self.subject,
             location='Piso 1',
             manager=self.manager,
         )
+        self.other_resource = Resource.objects.create(
+            name='Proyector Gerencia',
+            code='AUD-01',
+            category=cat,
+            subject=self.other_subject,
+            location='Piso 2',
+            manager=self.other_manager,
+        )
         self.start = timezone.now() + timedelta(days=1)
         self.end = self.start + timedelta(hours=2)
+
+    def test_student_must_be_enrolled_in_subject_to_request_resource(self):
+        self.client.force_authenticate(user=self.student)
+        # Mariana no está inscrita en Gerencia y Mercadeo
+        bad_res = self.client.post('/api/loans/', {
+            'resource': self.other_resource.id,
+            'activity_title': 'Exposición de Mercadeo',
+            'start_datetime': self.start.isoformat(),
+            'end_datetime': self.end.isoformat(),
+        }, format='json')
+        self.assertEqual(bad_res.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_loan_approval_conflict_and_return_flow(self):
         self.client.force_authenticate(user=self.student)
@@ -61,7 +102,7 @@ class LoanWorkflowTests(APITestCase):
             status.HTTP_403_FORBIDDEN,
         )
 
-        # Docente aprueba
+        # Docente dueño de la materia aprueba
         self.client.force_authenticate(user=self.manager)
         approve_res = self.client.post(f'/api/loans/{loan_id}/approve/', {}, format='json')
         self.assertEqual(approve_res.status_code, status.HTTP_200_OK)
@@ -103,8 +144,7 @@ class LoanWorkflowTests(APITestCase):
         self.assertEqual(ok_reject.status_code, status.HTTP_200_OK)
         self.assertEqual(ok_reject.data['status'], LoanRequest.Status.REJECTED)
 
-    def test_only_student_can_request_and_manager_can_assign(self):
-        # Un docente no debe usar el endpoint de solicitud de estudiante
+    def test_only_student_can_request_and_manager_can_assign_in_own_subject(self):
         self.client.force_authenticate(user=self.manager)
         forbidden_create = self.client.post('/api/loans/', {
             'resource': self.resource.id,
@@ -114,11 +154,10 @@ class LoanWorkflowTests(APITestCase):
         }, format='json')
         self.assertEqual(forbidden_create.status_code, status.HTTP_403_FORBIDDEN)
 
-        # Un docente sí puede montar una actividad y asignar el recurso a un estudiante
         assign_res = self.client.post('/api/loans/assign/', {
             'student_id': self.student.id,
             'resource': self.resource.id,
-            'activity_title': 'Práctica Guiada de Laboratorio',
+            'activity_title': 'Práctica Guiada de Desarrollo',
             'purpose': 'Asignación directa del profesor',
             'start_datetime': self.start.isoformat(),
             'end_datetime': self.end.isoformat(),

@@ -16,6 +16,7 @@ class LoanRequestSerializer(serializers.ModelSerializer):
     resource_name = serializers.CharField(source='resource.name', read_only=True)
     resource_code = serializers.CharField(source='resource.code', read_only=True)
     resource_location = serializers.CharField(source='resource.location', read_only=True)
+    subject_name = serializers.CharField(source='resource.subject.name', read_only=True, default='')
     status_display = serializers.CharField(source='get_status_display', read_only=True)
     reviewed_by_name = serializers.SerializerMethodField()
 
@@ -30,6 +31,7 @@ class LoanRequestSerializer(serializers.ModelSerializer):
             'resource_name',
             'resource_code',
             'resource_location',
+            'subject_name',
             'activity_title',
             'purpose',
             'start_datetime',
@@ -70,6 +72,18 @@ class LoanRequestSerializer(serializers.ModelSerializer):
                 'resource': f'El recurso "{resource.name}" no está disponible ({resource.get_status_display()}).'
             })
 
+        request = self.context.get('request')
+        user = getattr(request, 'user', None)
+        if resource and user and user.role == 'user':
+            if not resource.subject:
+                raise serializers.ValidationError({
+                    'resource': 'Este recurso no está vinculado a ninguna materia.'
+                })
+            if not resource.subject.students.filter(pk=user.pk).exists():
+                raise serializers.ValidationError({
+                    'resource': f'Debes estar inscrito en la materia "{resource.subject.name}" para solicitar este recurso.'
+                })
+
         if start and end:
             if end <= start:
                 raise serializers.ValidationError({
@@ -101,7 +115,7 @@ class LoanActionSerializer(serializers.Serializer):
 
 
 class LoanAssignSerializer(LoanRequestSerializer):
-    """Serializer para que un Docente/Gestor monte una actividad y asigne un recurso a un estudiante."""
+    """Serializer para que un Docente/Gestor monte una actividad y asigne un recurso a un estudiante de su materia."""
 
     student_id = serializers.IntegerField(write_only=True)
 
@@ -116,4 +130,23 @@ class LoanAssignSerializer(LoanRequestSerializer):
         except User.DoesNotExist:
             raise serializers.ValidationError('El estudiante seleccionado no existe o no está activo.')
         return student
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        request = self.context.get('request')
+        user = getattr(request, 'user', None)
+        resource = attrs.get('resource')
+        student = attrs.get('student_id')
+
+        if resource and user and user.role == 'manager':
+            if not resource.subject or resource.subject.teacher_id != user.id:
+                raise serializers.ValidationError({
+                    'resource': 'Solo puedes asignar recursos de tus materias asignadas.'
+                })
+        if resource and resource.subject and student:
+            if not resource.subject.students.filter(pk=student.pk).exists():
+                raise serializers.ValidationError({
+                    'student_id': f'{student.get_full_name()} no está inscrito en "{resource.subject.name}".'
+                })
+        return attrs
 

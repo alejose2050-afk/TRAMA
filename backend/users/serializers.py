@@ -130,6 +130,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
 
     role_display = serializers.CharField(source='get_role_display', read_only=True)
     department = serializers.CharField(source='profile.department', read_only=True)
+    enrolled_subject_ids = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -142,10 +143,14 @@ class AdminUserSerializer(serializers.ModelSerializer):
             'role',
             'role_display',
             'department',
+            'enrolled_subject_ids',
             'is_active',
             'date_joined',
         ]
         read_only_fields = ['id', 'email', 'username', 'first_name', 'last_name', 'date_joined', 'department']
+
+    def get_enrolled_subject_ids(self, obj) -> list[int]:
+        return list(obj.enrolled_subjects.values_list('id', flat=True))
 
     def validate(self, attrs):
         request = self.context.get('request')

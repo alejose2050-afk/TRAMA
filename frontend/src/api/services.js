@@ -23,7 +23,8 @@ export const authService = {
 
   listUsers: () => apiRequest('/auth/manage/'),
 
-  listStudents: () => apiRequest('/auth/students/'),
+  listStudents: (subjectId = '') =>
+    apiRequest(`/auth/students/${subjectId ? `?subject=${subjectId}` : ''}`),
 
   updateUser: (id, payload) =>
     apiRequest(`/auth/manage/${id}/`, {
@@ -34,6 +35,25 @@ export const authService = {
 
 export const resourcesService = {
   listCategories: () => apiRequest('/resources/categories/'),
+
+  listSubjects: (mine = false) =>
+    apiRequest(`/resources/subjects/${mine ? '?mine=true' : ''}`),
+
+  createSubject: (payload) =>
+    apiRequest('/resources/subjects/', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  enrollSubject: (id) =>
+    apiRequest(`/resources/subjects/${id}/enroll/`, {
+      method: 'POST',
+    }),
+
+  unenrollSubject: (id) =>
+    apiRequest(`/resources/subjects/${id}/unenroll/`, {
+      method: 'POST',
+    }),
 
   listResources: (params = {}) => {
     const query = new URLSearchParams(params).toString();

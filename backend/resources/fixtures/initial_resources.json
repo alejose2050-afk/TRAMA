@@ -40,12 +40,37 @@
     }
   },
   {
+    "model": "resources.subject",
+    "pk": 1,
+    "fields": {
+      "name": "Desarrollo de aplicaciones 1",
+      "code": "DA-101",
+      "description": "Asignatura orientada al diseño y construcción de aplicaciones web modernas.",
+      "teacher": 7,
+      "students": [8],
+      "created_at": "2026-11-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "resources.subject",
+    "pk": 2,
+    "fields": {
+      "name": "Gerencia y Mercadeo",
+      "code": "GM-201",
+      "description": "Gestión estratégica, análisis de mercado y planificación de proyectos empresariales.",
+      "teacher": 9,
+      "students": [],
+      "created_at": "2026-11-01T10:00:00Z"
+    }
+  },
+  {
     "model": "resources.resource",
     "pk": 1,
     "fields": {
       "name": "Kit de Medición y Electrónica",
       "code": "HER-001",
       "category": 1,
+      "subject": 1,
       "location": "Coordinación de Proyectos - PB",
       "description": "Multímetro digital, protoboard, sensores y herramientas básicas para prototipado.",
       "status": "available",
@@ -61,6 +86,7 @@
       "name": "Taller de Trabajo Colaborativo",
       "code": "ESP-002",
       "category": 2,
+      "subject": 1,
       "location": "Edificio Académico - Piso 1",
       "description": "Espacio equipado con mesas modulares, pizarra y puntos de red para equipos estudiantiles.",
       "status": "available",
@@ -76,10 +102,11 @@
       "name": "Equipo de Proyección Portátil",
       "code": "AUD-001",
       "category": 3,
+      "subject": 2,
       "location": "Bloque Académico - Recepción",
       "description": "Unidad portátil HDMI/USB para defensas de proyecto, seminarios y exposiciones.",
       "status": "available",
-      "manager": 7,
+      "manager": 9,
       "created_at": "2026-11-01T10:00:00Z",
       "updated_at": "2026-11-01T10:00:00Z"
     }
@@ -91,10 +118,11 @@
       "name": "Kit de Conectividad y Energía",
       "code": "INS-005",
       "category": 4,
+      "subject": 2,
       "location": "Soporte Técnico - PB",
       "description": "Regleta con supresor de picos, extensión de 10m y adaptadores multipuerto para talleres.",
       "status": "available",
-      "manager": 7,
+      "manager": 9,
       "created_at": "2026-11-01T10:00:00Z",
       "updated_at": "2026-11-01T10:00:00Z"
     }
@@ -106,6 +134,7 @@
       "name": "Estación Portátil de Prácticas",
       "code": "HER-008",
       "category": 1,
+      "subject": 1,
       "location": "Sala de Profesores",
       "description": "Equipo portátil configurado con herramientas de desarrollo y diagnóstico.",
       "status": "available",

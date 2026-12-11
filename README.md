@@ -124,10 +124,11 @@ Para facilitar la evaluación y demostración interactiva de los diferentes nive
 
 | Rol del Sistema | Nombre del Titular | Correo Electrónico | Contraseña | Vistas y Capacidades Evaluables |
 | :--- | :--- | :--- | :--- | :--- |
-| **Administrador** | Carlos Mendoza | `admin@gmail.com` | `Trama2026` | Consola global, métricas de PostgreSQL y acceso al [Django Admin](http://127.0.0.1:8000/admin/). |
-| **Gestor / Docente** | Prof. Rafael Barrios | `docente@hotmail.com` | `Trama2026` | Panel de gestión, bandeja de aprobación de solicitudes y control de recursos docentes. |
-| **Estudiante** | Mariana Silva | `estudiante@gmail.com` | `Trama2026` | Panel del estudiante, estado de solicitudes personales y vinculación a proyectos académicos. |
-| **Visitante** | *Público General* | *(Sin iniciar sesión)* | N/A | Consulta del catálogo de recursos, descripción de la plataforma y accesos a registro/login. |
+| **Administrador** | Carlos Mendoza | `admin@gmail.com` | `Trama2026` | Consola global, creación de materias, gestión de usuarios/roles y supervisión general. |
+| **Gestor / Docente** | Prof. Rafael Barrios | `docente@hotmail.com` | `Trama2026` | Materia **Desarrollo de aplicaciones 1**: inventario de su materia, asignación a alumnos y aprobación. |
+| **Gestor / Docente** | Prof. Rina Duque | `rina.duque@gmail.com` | `Trama2026` | Materia **Gerencia y Mercadeo**: inventario de su materia, asignación a alumnos y aprobación. |
+| **Estudiante** | Mariana Silva | `estudiante@gmail.com` | `Trama2026` | Inscripción a materias, solicitud de herramientas habilitadas y seguimiento de préstamos. |
+| **Visitante** | *Público General* | *(Sin iniciar sesión)* | N/A | Vista informativa general, áreas de equipamiento y accesos a registro/login. |
 
 ---
 

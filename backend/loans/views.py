@@ -45,13 +45,20 @@ class LoanRequestViewSet(viewsets.ModelViewSet):
             return base_qs
         if user.role == 'manager':
             return base_qs.filter(
-                Q(resource__manager=user)
-                | Q(resource__manager__isnull=True)
-                | Q(requester=user)
+                Q(resource__subject__teacher=user)
+                | Q(resource__manager=user)
             )
         if user.role == 'user':
             return base_qs.filter(requester=user)
         return base_qs.none()
+
+    def _assert_manager_subject(self, loan):
+        user = self.request.user
+        if user.role == 'manager':
+            subject_teacher_id = loan.resource.subject.teacher_id if loan.resource.subject else None
+            if subject_teacher_id != user.id and loan.resource.manager_id != user.id:
+                from rest_framework.exceptions import PermissionDenied
+                raise PermissionDenied('No puedes gestionar préstamos de una materia que no tienes asignada.')
 
     def perform_create(self, serializer):
         serializer.save(requester=self.request.user, status=LoanRequest.Status.PENDING)
@@ -60,7 +67,7 @@ class LoanRequestViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['post'], permission_classes=[IsManagerOrAdmin])
     def assign(self, request):
         """Permite a un Docente/Gestor montar una actividad académica y asignar un recurso a un estudiante."""
-        serializer = LoanAssignSerializer(data=request.data)
+        serializer = LoanAssignSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         student = serializer.validated_data.pop('student_id')
 
@@ -89,6 +96,7 @@ class LoanRequestViewSet(viewsets.ModelViewSet):
 
         with transaction.atomic():
             loan = self.get_object()
+            self._assert_manager_subject(loan)
             # Bloqueo optimista/pesimista del recurso para evitar aprobaciones simultáneas
             Resource.objects.select_for_update().get(pk=loan.resource_id)
 
@@ -130,6 +138,7 @@ class LoanRequestViewSet(viewsets.ModelViewSet):
             )
 
         loan = self.get_object()
+        self._assert_manager_subject(loan)
         if loan.status != LoanRequest.Status.PENDING:
             return Response(
                 {'detail': 'Solo se pueden rechazar solicitudes en estado Pendiente.'},
@@ -147,6 +156,7 @@ class LoanRequestViewSet(viewsets.ModelViewSet):
     def mark_returned(self, request, pk=None):
         """Registra la devolución de un recurso previamente aprobado."""
         loan = self.get_object()
+        self._assert_manager_subject(loan)
         if loan.status != LoanRequest.Status.APPROVED:
             return Response(
                 {'detail': 'Solo se pueden marcar como devueltos los préstamos aprobados.'},

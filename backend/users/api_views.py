@@ -71,10 +71,19 @@ class UserAdminViewSet(viewsets.ModelViewSet):
 
 
 class StudentListAPIView(generics.ListAPIView):
-    """Lista de estudiantes activos para que Docentes/Gestores puedan asignar actividades y recursos."""
+    """Lista de estudiantes activos inscritos en las materias del docente (o todos para el Admin)."""
 
     serializer_class = AdminUserSerializer
     permission_classes = [IsManagerOrAdmin]
 
     def get_queryset(self):
-        return User.objects.select_related('profile').filter(role='user', is_active=True).order_by('first_name', 'last_name')
+        user = self.request.user
+        qs = User.objects.select_related('profile').prefetch_related('enrolled_subjects').filter(role='user', is_active=True)
+        subject_id = self.request.query_params.get('subject')
+
+        if user.role == 'manager':
+            qs = qs.filter(enrolled_subjects__teacher=user)
+        if subject_id:
+            qs = qs.filter(enrolled_subjects__id=subject_id)
+
+        return qs.distinct().order_by('first_name', 'last_name')

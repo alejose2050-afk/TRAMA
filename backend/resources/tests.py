@@ -1,10 +1,10 @@
-"""Pruebas de API y permisos RBAC para la app resources."""
+"""Pruebas de API, materias por docente, inscripción estudiantil y permisos RBAC para resources."""
 
 from django.contrib.auth import get_user_model
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Category, Resource
+from .models import Category, Resource, Subject
 
 User = get_user_model()
 
@@ -19,6 +19,14 @@ class ResourceAPITests(APITestCase):
             last_name='Barrios',
             role=User.Role.MANAGER,
         )
+        self.other_manager = User.objects.create_user(
+            email='rina_res@gmail.com',
+            username='rina_res',
+            password='Password123!',
+            first_name='Rina',
+            last_name='Duque',
+            role=User.Role.MANAGER,
+        )
         self.student = User.objects.create_user(
             email='est_res@gmail.com',
             username='est_res',
@@ -27,11 +35,22 @@ class ResourceAPITests(APITestCase):
             last_name='Torres',
             role=User.Role.USER,
         )
-        self.category = Category.objects.create(name='Audiovisual', slug='audiovisual')
+        self.category = Category.objects.create(name='Herramientas', slug='herramientas')
+        self.subject_rafael = Subject.objects.create(
+            name='Desarrollo de aplicaciones 1',
+            code='DA-101',
+            teacher=self.manager,
+        )
+        self.subject_rina = Subject.objects.create(
+            name='Gerencia y Mercadeo',
+            code='GM-201',
+            teacher=self.other_manager,
+        )
         self.resource = Resource.objects.create(
-            name='Video Beam Prueba',
-            code='VB-100',
+            name='Kit Prueba',
+            code='HER-100',
             category=self.category,
+            subject=self.subject_rafael,
             location='Aula 1',
             manager=self.manager,
         )
@@ -48,20 +67,43 @@ class ResourceAPITests(APITestCase):
     def test_student_cannot_create_resource(self):
         self.client.force_authenticate(user=self.student)
         res = self.client.post('/api/resources/', {
-            'name': 'Nuevo Proyector',
-            'code': 'VB-101',
+            'name': 'Nuevo Kit',
+            'code': 'HER-101',
             'category': self.category.id,
+            'subject': self.subject_rafael.id,
             'location': 'Aula 2',
         }, format='json')
         self.assertEqual(res.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_manager_can_create_resource(self):
+    def test_teacher_can_only_create_resource_in_own_subject(self):
         self.client.force_authenticate(user=self.manager)
-        res = self.client.post('/api/resources/', {
-            'name': 'Nuevo Proyector',
-            'code': 'vb-101',
+        # Puede crear en su materia (Desarrollo de aplicaciones 1)
+        ok_res = self.client.post('/api/resources/', {
+            'name': 'Nuevo Kit',
+            'code': 'her-101',
             'category': self.category.id,
+            'subject': self.subject_rafael.id,
             'location': 'Aula 2',
         }, format='json')
-        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(res.data['code'], 'VB-101')
+        self.assertEqual(ok_res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(ok_res.data['code'], 'HER-101')
+
+        # No puede crear en la materia de Rina Duque
+        bad_res = self.client.post('/api/resources/', {
+            'name': 'Kit Ajeno',
+            'code': 'HER-102',
+            'category': self.category.id,
+            'subject': self.subject_rina.id,
+            'location': 'Aula 3',
+        }, format='json')
+        self.assertEqual(bad_res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_student_can_enroll_and_unenroll_in_subject(self):
+        self.client.force_authenticate(user=self.student)
+        enroll_res = self.client.post(f'/api/resources/subjects/{self.subject_rina.id}/enroll/')
+        self.assertEqual(enroll_res.status_code, status.HTTP_200_OK)
+        self.assertTrue(enroll_res.data['is_enrolled'])
+
+        unenroll_res = self.client.post(f'/api/resources/subjects/{self.subject_rina.id}/unenroll/')
+        self.assertEqual(unenroll_res.status_code, status.HTTP_200_OK)
+        self.assertFalse(unenroll_res.data['is_enrolled'])
