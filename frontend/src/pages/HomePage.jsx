@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { resourcesService } from '../api/services';
-import { useAuth } from '../context/AuthContext';
 
 export default function HomePage() {
-  const { user } = useAuth();
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
@@ -17,186 +15,173 @@ export default function HomePage() {
   const totalResourcesCount = categories.reduce((acc, cat) => acc + (cat.resources_count || 0), 0);
 
   return (
-    <div className="trama-container" style={{ padding: '36px 20px' }}>
-      {/* Hero + Vista Previa de la Plataforma */}
-      <section
-        className="card"
-        style={{
-          marginBottom: '24px',
-          background: 'linear-gradient(135deg, #0b192c 0%, #1e3a8a 100%)',
-          color: '#ffffff',
-        }}
-      >
-        <div className="hero-grid-2col">
+    <div className="trama-container">
+      {/* Hero Section (Estética original luminosa) */}
+      <section className="hero-section">
+        <div className="hero-grid">
           <div>
-            <span className="badge badge-amber" style={{ marginBottom: '12px' }}>
-              Red Académica Universitaria
-            </span>
-            <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '12px', lineHeight: 1.2 }}>
-              Articulando herramientas, recursos y proyectos universitarios.
+            <div className="hero-pill">
+              <span className="dot" />
+              <span>Red Académica Universitaria</span>
+            </div>
+
+            <h1 className="hero-title">
+              Articulando herramientas y proyectos en el <span className="gradient-text">campus universitario</span>.
             </h1>
-            <p style={{ color: '#cbd5e1', marginBottom: '22px' }}>
-              TRAMA es una plataforma diseñada para centralizar el acceso a múltiples herramientas técnicas,
-              materiales, equipos y espacios académicos, facilitando su coordinación entre estudiantes y docentes.
+
+            <p className="hero-description">
+              TRAMA centraliza la coordinación de múltiples herramientas técnicas, materiales, equipos y espacios
+              académicos para estudiantes, docentes y coordinaciones de área.
             </p>
-            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              {user ? (
-                <>
-                  <Link to="/catalogo" className="btn btn-amber">
-                    Explorar Catálogo de Recursos &rarr;
-                  </Link>
-                  <Link to="/panel" className="btn btn-outline">
-                    Ir a mi Panel ({user.role_display})
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link to="/registro" className="btn btn-amber">
-                    Registrarse en TRAMA
-                  </Link>
-                  <Link to="/login" className="btn btn-outline">
-                    Iniciar Sesión
-                  </Link>
-                </>
-              )}
+
+            <div className="hero-actions">
+              <Link to="/registro" className="btn btn-amber btn-lg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="8.5" cy="7.5" r="4" />
+                  <line x1="20" y1="8" x2="20" y2="14" />
+                  <line x1="23" y1="11" x2="17" y2="11" />
+                </svg>
+                Registrarse en TRAMA
+              </Link>
+              <Link to="/login" className="btn btn-outline btn-lg">
+                Iniciar Sesión
+              </Link>
             </div>
           </div>
 
-          <div className="showcase-card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <img src="/trama_logo.png" alt="TRAMA" style={{ width: '42px', height: '42px', objectFit: 'contain' }} />
-              <div>
-                <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#fbbf24', textTransform: 'uppercase' }}>
-                  Vista Previa de la Plataforma
-                </div>
-                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#ffffff' }}>
-                  ¿Qué puedes hacer en TRAMA?
+          <div className="hero-visual">
+            <div className="hero-card-showcase">
+              <div className="hero-card-header">
+                <img src="/trama_logo.png" alt="TRAMA" className="hero-card-logo" />
+                <div>
+                  <span className="hero-card-tag">Campus Central</span>
+                  <div className="hero-card-sub">Gestión de Recursos</div>
                 </div>
               </div>
-            </div>
 
-            <ul className="showcase-list">
-              <li>
-                <span style={{ color: '#fbbf24', fontWeight: 800 }}>✓</span>
-                <span>
-                  <strong>Solicitudes estudiantiles:</strong> Los estudiantes pueden solicitar las herramientas y materiales que necesiten para sus actividades.
-                </span>
-              </li>
-              <li>
-                <span style={{ color: '#fbbf24', fontWeight: 800 }}>✓</span>
-                <span>
-                  <strong>Gestión docente:</strong> Los profesores pueden montar actividades académicas, asignar recursos a sus alumnos y validar préstamos.
-                </span>
-              </li>
-              <li>
-                <span style={{ color: '#fbbf24', fontWeight: 800 }}>✓</span>
-                <span>
-                  <strong>Control de horarios:</strong> Validación automática de disponibilidad para evitar cruces de reservas.
-                </span>
-              </li>
-            </ul>
+              <ul className="hero-features-list">
+                <li className="hero-feature-item">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>
+                    <strong>Solicitudes estudiantiles:</strong> Los estudiantes solicitan las herramientas y recursos que necesiten para sus actividades.
+                  </span>
+                </li>
+                <li className="hero-feature-item">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>
+                    <strong>Gestión docente:</strong> Los profesores montan actividades, asignan herramientas a los alumnos y aprueban préstamos.
+                  </span>
+                </li>
+                <li className="hero-feature-item">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span>
+                    <strong>Transparencia:</strong> Control de disponibilidad verificado en tiempo real sin cruces de horarios.
+                  </span>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Métricas Informativas Generales */}
-      <section className="stats-grid" style={{ marginBottom: '32px' }}>
-        <div className="stat-card">
-          <div className="stat-card-label">Recursos Registrados</div>
-          <div className="stat-card-value">{totalResourcesCount}</div>
-          <div style={{ fontSize: '0.82rem', color: 'var(--trama-text-muted)' }}>Herramientas y equipos disponibles</div>
+      {/* Barra de Estadísticas */}
+      <section className="stats-bar">
+        <div className="stat-item">
+          <div className="stat-value">{totalResourcesCount}</div>
+          <div className="stat-label">Herramientas y recursos</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-card-label">Áreas de Apoyo</div>
-          <div className="stat-card-value" style={{ color: 'var(--trama-cobalt)' }}>{categories.length}</div>
-          <div style={{ fontSize: '0.82rem', color: 'var(--trama-text-muted)' }}>Categorías activas en el campus</div>
+        <div className="stat-item">
+          <div className="stat-value highlight">{categories.length}</div>
+          <div className="stat-label">Áreas de equipamiento</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-card-label">Control de Acceso</div>
-          <div className="stat-card-value" style={{ color: 'var(--trama-violet)' }}>RBAC</div>
-          <div style={{ fontSize: '0.82rem', color: 'var(--trama-text-muted)' }}>Roles diferenciados por perfil</div>
+        <div className="stat-item">
+          <div className="stat-value" style={{ fontSize: '1.45rem' }}>
+            Campus Central
+          </div>
+          <div className="stat-label">Comunidad Universitaria</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-card-label">Control de Horarios</div>
-          <div className="stat-card-value" style={{ color: 'var(--trama-amber-dark)' }}>100%</div>
-          <div style={{ fontSize: '0.82rem', color: 'var(--trama-text-muted)' }}>Prevención automática de cruces</div>
+        <div className="stat-item">
+          <div className="stat-value">100%</div>
+          <div className="stat-label">Disponibilidad verificada</div>
         </div>
       </section>
 
-      {/* Resumen Informativo de Áreas (Sin tarjetas de catálogo ni botones de solicitud) */}
+      {/* Información General de Áreas (Sin tarjetas de catálogo ni botones de solicitud) */}
       {categories.length > 0 && (
-        <section style={{ marginBottom: '36px' }}>
-          <div style={{ marginBottom: '16px' }}>
-            <span className="badge badge-cobalt" style={{ marginBottom: '8px' }}>
-              Áreas de Equipamiento
-            </span>
-            <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--trama-navy-deep)' }}>
-              ¿Qué tipo de recursos articula la plataforma?
-            </h2>
-            <p style={{ fontSize: '0.9rem', color: 'var(--trama-text-muted)' }}>
-              Inicia sesión con tu cuenta universitaria para explorar el catálogo detallado de herramientas disponibles.
+        <section id="areas">
+          <div className="section-header">
+            <span className="section-tag">Áreas de Equipamiento</span>
+            <h2 className="section-title">¿Qué integra la plataforma?</h2>
+            <p className="section-subtitle">
+              Inicia sesión con tu cuenta universitaria para explorar el catálogo completo y gestionar tus solicitudes.
             </p>
           </div>
-          <div className="workflow-grid">
+
+          <div className="categories-grid">
             {categories.map((cat) => (
-              <div key={cat.id} className="step-card">
-                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--trama-cobalt)', marginBottom: '6px' }}>
-                  {cat.resources_count} recursos en área
+              <div key={cat.id} className="category-card">
+                <div className="category-card-top">
+                  <div className="category-icon-wrapper">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect width="7" height="7" x="3" y="3" rx="1" />
+                      <rect width="7" height="7" x="14" y="3" rx="1" />
+                      <rect width="7" height="7" x="14" y="14" rx="1" />
+                      <rect width="7" height="7" x="3" y="14" rx="1" />
+                    </svg>
+                  </div>
+                  <span className="badge badge-amber">Área Activa</span>
                 </div>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: '6px', color: 'var(--trama-navy-deep)' }}>
-                  {cat.name}
-                </h3>
-                <p style={{ fontSize: '0.86rem', color: 'var(--trama-text-muted)' }}>
-                  {cat.description}
-                </p>
+
+                <h3 className="category-title">{cat.name}</h3>
+                <p className="category-desc">{cat.description}</p>
+
+                <div className="category-footer">
+                  <span>{cat.resources_count} recursos disponibles</span>
+                  <span style={{ color: 'var(--trama-text-muted)' }}>Uso universitario</span>
+                </div>
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {/* Flujo de Funcionamiento en 3 Pasos */}
-      <section>
-        <div style={{ marginBottom: '18px' }}>
-          <span className="badge badge-amber" style={{ marginBottom: '8px' }}>
-            ¿Cómo funciona?
-          </span>
-          <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--trama-navy-deep)' }}>
-            Flujo de préstamo y asignación académica
-          </h2>
-          <p style={{ fontSize: '0.9rem', color: 'var(--trama-text-muted)' }}>
-            Tres pasos claros para solicitar herramientas o recibir asignaciones de tus docentes.
+      {/* Flujo en 3 Pasos */}
+      <section id="como-funciona" className="workflow-section">
+        <div className="section-header" style={{ marginBottom: '24px' }}>
+          <span className="section-tag">Flujo de Préstamo</span>
+          <h2 className="section-title">¿Cómo funciona TRAMA?</h2>
+          <p className="section-subtitle">
+            Tres pasos sencillos para solicitar herramientas o recibir asignaciones de tus docentes.
           </p>
         </div>
 
         <div className="workflow-grid">
           <div className="step-card">
             <div className="step-badge">1</div>
-            <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: '6px', color: 'var(--trama-navy-deep)' }}>
-              1. Inicia sesión
-            </h3>
-            <p style={{ fontSize: '0.88rem', color: 'var(--trama-text-muted)' }}>
-              Accede con tu cuenta de estudiante o docente para habilitar el catálogo privado de herramientas y recursos.
+            <h4 className="step-title">1. Inicia sesión</h4>
+            <p className="step-desc">
+              Accede con tu cuenta de estudiante o docente para visualizar el catálogo privado de herramientas y espacios.
             </p>
           </div>
-
           <div className="step-card step-amber">
             <div className="step-badge">2</div>
-            <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: '6px', color: 'var(--trama-navy-deep)' }}>
-              2. Solicita o asigna
-            </h3>
-            <p style={{ fontSize: '0.88rem', color: 'var(--trama-text-muted)' }}>
-              Los estudiantes solicitan herramientas para sus actividades, y los docentes montan actividades asignando recursos.
+            <h4 className="step-title">2. Solicita o asigna</h4>
+            <p className="step-desc">
+              Los estudiantes solicitan las herramientas para su proyecto; los docentes montan actividades asignando recursos.
             </p>
           </div>
-
           <div className="step-card">
             <div className="step-badge">3</div>
-            <h3 style={{ fontSize: '1.05rem', fontWeight: 800, marginBottom: '6px', color: 'var(--trama-navy-deep)' }}>
-              3. Aprobación y devolución
-            </h3>
-            <p style={{ fontSize: '0.88rem', color: 'var(--trama-text-muted)' }}>
-              El docente confirma la disponibilidad sin cruces de horario y registra la devolución al finalizar la práctica.
+            <h4 className="step-title">3. Aprobación y entrega</h4>
+            <p className="step-desc">
+              El docente confirma la disponibilidad sin cruces de horario y registra la devolución al finalizar la actividad.
             </p>
           </div>
         </div>

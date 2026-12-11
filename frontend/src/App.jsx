@@ -77,7 +77,15 @@ export default function App() {
           </main>
           <footer className="trama-footer">
             <div className="trama-container">
-              <strong>TRAMA</strong> — Plataforma Integral de Gestión y Articulación de Recursos Universitarios.
+              <div className="trama-footer-inner">
+                <div className="trama-footer-left">
+                  <img src="/trama_logo.png" alt="Logo TRAMA" className="trama-footer-logo" />
+                  <div className="trama-footer-text">
+                    <strong>TRAMA</strong> — Plataforma Integral de Gestión y Articulación de Recursos Universitarios.<br />
+                    Desarrollado para la articulación académica y gestión de herramientas de la comunidad universitaria.
+                  </div>
+                </div>
+              </div>
             </div>
           </footer>
         </div>
