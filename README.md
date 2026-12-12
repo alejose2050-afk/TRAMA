@@ -173,55 +173,62 @@ Para facilitar la evaluación y demostración interactiva de los diferentes nive
 
 ```text
 trama-platform/
-├── backend/                        # Código fuente del backend Django
-│   ├── config/                     # Configuración principal del proyecto
-│   │   ├── asgi.py
-│   │   ├── settings.py             # Configuración central (DB, Auth, Apps)
-│   │   ├── urls.py                 # Enrutador global y títulos del Admin
-│   │   └── wsgi.py
-│   ├── static/                     # Archivos estáticos institucionales
-│   │   ├── css/
-│   │   │   └── trama.css           # Sistema de diseño e identidad visual
-│   │   └── img/
-│   │       └── trama_logo.png      # Logo oficial de TRAMA
-│   ├── templates/                  # Sistema de plantillas HTML
-│   │   ├── base.html               # Plantilla maestra con navbar institucional
-│   │   ├── home.html               # Despachador de vistas por rol
-│   │   ├── roles/                  # Vistas modulares según perfil
-│   │   │   ├── dashboard_admin.html
-│   │   │   ├── dashboard_manager.html
-│   │   │   ├── dashboard_user.html
-│   │   │   └── landing_visitor.html
-│   │   └── users/                  # Vistas de autenticación
-│   │       ├── login.html
-│   │       ├── profile.html
-│   │       └── register.html
-│   ├── users/                      # Aplicación Django de Usuarios y Autenticación
-│   │   ├── fixtures/
-│   │   │   └── initial_users.json  # Cuentas de prueba precargadas automáticamente
-│   │   ├── admin.py                # Configuración de tablas en Django Admin
-│   │   ├── forms.py                # Formularios de Registro, Login y Perfil
-│   │   ├── models.py               # Modelos User y Profile con roles
-│   │   ├── urls.py                 # Rutas de autenticación
-│   │   └── views.py                # Controladores y lógica RBAC
-│   ├── Dockerfile                  # Imagen Docker para el entorno Python
-│   ├── manage.py
-│   └── requirements.txt            # Dependencias del backend
-├── frontend/                       # Código fuente del frontend (Vite.js + React)
-│   ├── public/                     # Recursos estáticos públicos (logo, iconos)
-│   ├── src/                        # Código fuente React (App, estilos, componentes)
-│   ├── Dockerfile                  # Imagen Docker para el entorno Node/Vite
-│   ├── package.json                # Dependencias de Vite y React
-│   └── vite.config.js              # Configuración del servidor de desarrollo Vite
-├── docs/                           # Documentación visual e infografías del proyecto
-│   └── infografia_modelo_v.jpg     # Infografía del Modelo en V de TRAMA
-├── compose.yaml                    # Orquestación de servicios (Django + Postgres)
-└── README.md                       # Documentación técnica y académica del proyecto
+├── backend/                        # Backend en Python 3.13, Django 5.2 y Django REST Framework
+│   ├── config/                     # Configuración central (DB, JWT, CORS, Swagger, Rutas)
+│   ├── users/                      # App de Usuarios, Autenticación JWT y Permisos RBAC
+│   │   ├── fixtures/               # Cuentas iniciales (initial_users.json)
+│   │   ├── api_urls.py             # Endpoints /api/auth/ (login, refresh, register, me, manage)
+│   │   ├── api_views.py            # Vistas REST de autenticación y gestión de roles
+│   │   ├── permissions.py          # Clases de permisos por rol (Admin, Docente, Estudiante)
+│   │   ├── serializers.py          # Validación segura de registro, perfil y tokens JWT
+│   │   └── models.py               # Modelos User (AbstractUser) y Profile (OneToOne)
+│   ├── resources/                  # App de Categorías, Materias e Inventario de Recursos
+│   │   ├── fixtures/               # Categorías, materias y herramientas iniciales
+│   │   ├── management/commands/    # Comando seed_initial_data (carga sin sobrescribir)
+│   │   ├── models.py               # Modelos Category, Subject (Materias) y Resource
+│   │   ├── serializers.py          # Validación de propiedad de materia por docente
+│   │   └── views.py                # CRUD de recursos e inscripción de alumnos a materias
+│   ├── loans/                      # App de Solicitudes, Asignaciones Docentes y Préstamos
+│   │   ├── models.py               # Modelo LoanRequest y detección de cruces de horario
+│   │   ├── serializers.py          # Validación de fechas, inscripción y disponibilidad
+│   │   └── views.py                # Acciones seguras: approve, reject, return, assign, cancel
+│   ├── static/                     # Estilos e identidad gráfica de respaldo
+│   ├── templates/                  # Plantillas HTML originales (Fase 1)
+│   ├── Dockerfile                  # Imagen Docker del backend
+│   └── requirements.txt            # Dependencias Python (Django, DRF, SimpleJWT, Spectacular)
+├── frontend/                       # Frontend SPA en Vite.js 8 y React 19
+│   ├── public/                     # Recursos públicos (trama_logo.png)
+│   ├── src/
+│   │   ├── api/                    # Cliente HTTP con renovación JWT (client.js, services.js)
+│   │   ├── components/             # Navbar, ProtectedRoute y Badges de estado
+│   │   ├── context/                # Estado global de sesión (AuthContext.jsx)
+│   │   ├── pages/                  # HomePage, CatalogPage, DashboardPage, Login, Register, Profile
+│   │   ├── App.jsx                 # Enrutador React Router (rutas públicas y protegidas)
+│   │   └── index.css               # Sistema de diseño visual de TRAMA
+│   ├── Dockerfile                  # Imagen Docker Node 22 para Vite
+│   ├── package.json                # Dependencias Frontend (React 19, React Router, Vite 8)
+│   └── vite.config.js              # Servidor Vite en puerto 5173
+├── docs/                           # Documentación técnica e infografías del proyecto
+├── compose.yaml                    # Orquestación de contenedores (Postgres + Django + Vite)
+└── README.md                       # Documentación general del proyecto
 ```
 
 ---
 
-## 8. Organización y Flujo de Trabajo
+## 8. Estándares de Seguridad Implementados en las APIs
+
+Para cumplir con los estándares de seguridad en el consumo de APIs entre Vite.js y Django REST Framework, se implementaron las siguientes capas:
+
+1. **Autenticación Stateless con JWT (`djangorestframework-simplejwt`):** Emisión de `access_token` de corta duración y `refresh_token`, enviados mediante encabezado `Authorization: Bearer <token>` y renovados automáticamente por el cliente React.
+2. **Control de Acceso Basado en Roles (RBAC en Servidor):** Clases `BasePermission` (`IsAdminRole`, `IsManagerOrAdmin`, `IsStudentRole`) verificadas en cada vista antes de ejecutar cualquier operación en PostgreSQL.
+3. **Prevención de Escalamiento de Privilegios:** El endpoint público `/api/auth/register/` asigna de forma obligatoria el rol `user` (Estudiante), e impide modificar el campo `role` desde `/api/auth/me/`.
+4. **Aislamiento por Materia Académica:** Cada docente solo puede crear, editar o aprobar préstamos de herramientas asociadas a las materias que tiene asignadas (`Subject.teacher`), y los estudiantes solo pueden solicitar recursos de materias en las que estén inscritos.
+5. **Integridad Transaccional y Control de Horarios:** Uso de `transaction.atomic()` con bloqueo de fila (`select_for_update()`) al aprobar solicitudes para impedir reservas duplicadas o solapadas en el mismo horario.
+6. **Política CORS Explícita (`django-cors-headers`):** Restricción de orígenes cruzados únicamente al cliente autorizado en desarrollo (`localhost:5173` / `127.0.0.1:5173`) y manejo de credenciales por variables de entorno (`.env` excluido en `.gitignore`).
+
+---
+
+## 9. Organización y Flujo de Trabajo
 
 El desarrollo se gestiona de forma incremental:
 * La rama **`main`** alberga las versiones estables y verificadas del software.
@@ -230,6 +237,6 @@ El desarrollo se gestiona de forma incremental:
 
 ---
 
-## 9. Objetivo de la Metodología
+## 10. Objetivo de la Metodología
 
 La aplicación sistemática de la **metodología de desarrollo en V** garantiza la correspondencia directa entre los requisitos levantados, la arquitectura tecnológica, el código implementado y las futuras fases de pruebas unitarias y de integración. De esta manera, se asegura la construcción de una plataforma estable, segura, escalable y estrechamente vinculada a las necesidades operativas de la comunidad universitaria.
