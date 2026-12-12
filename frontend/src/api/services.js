@@ -26,6 +26,8 @@ export const authService = {
   listStudents: (subjectId = '') =>
     apiRequest(`/auth/students/${subjectId ? `?subject=${subjectId}` : ''}`),
 
+  listAllStudents: () => apiRequest('/auth/students/?all=true'),
+
   updateUser: (id, payload) =>
     apiRequest(`/auth/manage/${id}/`, {
       method: 'PATCH',
@@ -53,6 +55,12 @@ export const resourcesService = {
   unenrollSubject: (id) =>
     apiRequest(`/resources/subjects/${id}/unenroll/`, {
       method: 'POST',
+    }),
+
+  addStudentToSubject: (subjectId, studentId) =>
+    apiRequest(`/resources/subjects/${subjectId}/add-student/`, {
+      method: 'POST',
+      body: JSON.stringify({ student_id: studentId }),
     }),
 
   listResources: (params = {}) => {

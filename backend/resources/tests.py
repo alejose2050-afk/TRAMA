@@ -107,3 +107,21 @@ class ResourceAPITests(APITestCase):
         unenroll_res = self.client.post(f'/api/resources/subjects/{self.subject_rina.id}/unenroll/')
         self.assertEqual(unenroll_res.status_code, status.HTTP_200_OK)
         self.assertFalse(unenroll_res.data['is_enrolled'])
+        self.assertEqual(unenroll_res.data['students_count'], 0)
+
+    def test_teacher_add_student_updates_counter_and_seed_preserves_enrollments(self):
+        from django.core.management import call_command
+
+        self.client.force_authenticate(user=self.other_manager)
+        add_res = self.client.post(
+            f'/api/resources/subjects/{self.subject_rina.id}/add-student/',
+            {'student_id': self.student.id},
+            format='json',
+        )
+        self.assertEqual(add_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(add_res.data['students_count'], 1)
+
+        # Ejecutar seed_initial_data no debe borrar alumnos ya inscritos
+        call_command('seed_initial_data')
+        self.subject_rina.refresh_from_db()
+        self.assertEqual(self.subject_rina.students.count(), 1)

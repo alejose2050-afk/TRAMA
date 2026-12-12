@@ -22,9 +22,11 @@ export default function DashboardPage() {
   const [categories, setCategories] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [students, setStudents] = useState([]);
+  const [allStudents, setAllStudents] = useState([]);
   const [managedUsers, setManagedUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
+  const [enrollForm, setEnrollForm] = useState({ subject_id: '', student_id: '' });
 
   // Formulario nueva solicitud (Exclusivo para Estudiantes inscritos)
   const [loanForm, setLoanForm] = useState({
@@ -80,8 +82,12 @@ export default function DashboardPage() {
       setSubjects(subjectsData);
 
       if (user.role === 'manager' || user.role === 'admin') {
-        const studentsData = await authService.listStudents();
+        const [studentsData, allStudentsData] = await Promise.all([
+          authService.listStudents(),
+          authService.listAllStudents(),
+        ]);
         setStudents(studentsData);
+        setAllStudents(allStudentsData);
       }
       if (user.role === 'admin') {
         const usersData = await authService.listUsers();
@@ -133,6 +139,20 @@ export default function DashboardPage() {
     try {
       await resourcesService.unenrollSubject(subjectId);
       setFeedback({ type: 'success', text: 'Te retiraste de la materia.' });
+      loadDashboardData();
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message });
+    }
+  };
+
+  const handleTeacherAddStudent = async (e) => {
+    e.preventDefault();
+    setFeedback({ type: '', text: '' });
+    const targetSubjectId = enrollForm.subject_id || (myTaughtSubjects.length === 1 ? myTaughtSubjects[0].id : '');
+    try {
+      await resourcesService.addStudentToSubject(Number(targetSubjectId), Number(enrollForm.student_id));
+      setEnrollForm({ subject_id: '', student_id: '' });
+      setFeedback({ type: 'success', text: 'Alumno agregado a la materia correctamente.' });
       loadDashboardData();
     } catch (err) {
       setFeedback({ type: 'error', text: err.message });
@@ -472,6 +492,91 @@ export default function DashboardPage() {
                 Enviar Solicitud
               </button>
             </form>
+          )}
+        </div>
+      )}
+
+      {/* SECCIÓN DOCENTE / ADMIN: Alumnos de tus Materias e Inscripción Directa */}
+      {isManagerOrAdmin && (
+        <div className="card" style={{ marginBottom: '28px' }}>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '6px' }}>
+            Alumnos Asignados a tus Materias
+          </h2>
+          <p style={{ fontSize: '0.88rem', color: 'var(--trama-text-muted)', marginBottom: '16px' }}>
+            Los estudiantes pueden inscribirse por su cuenta, o puedes agregarlos directamente desde aquí a tu materia.
+          </p>
+
+          <form onSubmit={handleTeacherAddStudent} style={{ marginBottom: '18px' }}>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label" htmlFor="enr-subject">Materia</label>
+                <select
+                  id="enr-subject"
+                  className="form-select"
+                  value={enrollForm.subject_id || (myTaughtSubjects.length === 1 ? myTaughtSubjects[0].id : '')}
+                  onChange={(e) => setEnrollForm((p) => ({ ...p, subject_id: e.target.value }))}
+                  required
+                >
+                  <option value="">Selecciona materia...</option>
+                  {myTaughtSubjects.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.students_count} alumnos inscritos)
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="enr-student">Estudiante registrado</label>
+                <select
+                  id="enr-student"
+                  className="form-select"
+                  value={enrollForm.student_id}
+                  onChange={(e) => setEnrollForm((p) => ({ ...p, student_id: e.target.value }))}
+                  required
+                >
+                  <option value="">Selecciona un estudiante para agregar...</option>
+                  {allStudents.map((st) => (
+                    <option key={st.id} value={st.id}>
+                      {st.first_name} {st.last_name} ({st.email})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <button type="submit" className="btn btn-amber" disabled={myTaughtSubjects.length === 0}>
+              + Agregar Alumno a la Materia
+            </button>
+          </form>
+
+          {students.length > 0 && (
+            <div className="table-wrap">
+              <table className="trama-table">
+                <thead>
+                  <tr>
+                    <th>Alumno Inscrito</th>
+                    <th>Correo</th>
+                    <th>Materias Cursadas Contigo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {students.map((st) => (
+                    <tr key={st.id}>
+                      <td><strong>{st.first_name} {st.last_name}</strong></td>
+                      <td>{st.email}</td>
+                      <td>
+                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                          {myTaughtSubjects
+                            .filter((s) => st.enrolled_subject_ids?.includes(s.id))
+                            .map((s) => (
+                              <span key={s.id} className="badge badge-violet">{s.name}</span>
+                            ))}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       )}

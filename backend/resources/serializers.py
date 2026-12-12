@@ -16,8 +16,8 @@ class CategorySerializer(serializers.ModelSerializer):
 class SubjectSerializer(serializers.ModelSerializer):
     teacher_name = serializers.SerializerMethodField()
     teacher_email = serializers.EmailField(source='teacher.email', read_only=True)
-    resources_count = serializers.IntegerField(source='resources.count', read_only=True)
-    students_count = serializers.IntegerField(source='students.count', read_only=True)
+    resources_count = serializers.SerializerMethodField()
+    students_count = serializers.SerializerMethodField()
     is_enrolled = serializers.SerializerMethodField()
 
     class Meta:
@@ -39,6 +39,12 @@ class SubjectSerializer(serializers.ModelSerializer):
 
     def get_teacher_name(self, obj) -> str:
         return obj.teacher.get_full_name() or obj.teacher.email
+
+    def get_resources_count(self, obj) -> int:
+        return obj.resources.count()
+
+    def get_students_count(self, obj) -> int:
+        return obj.students.filter(role='user', is_active=True).count()
 
     def get_is_enrolled(self, obj) -> bool:
         request = self.context.get('request')

@@ -80,8 +80,9 @@ class StudentListAPIView(generics.ListAPIView):
         user = self.request.user
         qs = User.objects.select_related('profile').prefetch_related('enrolled_subjects').filter(role='user', is_active=True)
         subject_id = self.request.query_params.get('subject')
+        include_all = self.request.query_params.get('all') == 'true'
 
-        if user.role == 'manager':
+        if user.role == 'manager' and not include_all:
             qs = qs.filter(enrolled_subjects__teacher=user)
         if subject_id:
             qs = qs.filter(enrolled_subjects__id=subject_id)

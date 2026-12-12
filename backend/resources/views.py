@@ -51,6 +51,8 @@ class SubjectViewSet(viewsets.ModelViewSet):
             return [IsAuthenticated()]
         if self.action in ('enroll', 'unenroll'):
             return [IsStudentRole()]
+        if self.action == 'add_student':
+            return [IsManagerOrAdmin()]
         return [IsAdminRole()]
 
     @extend_schema(request=None, responses=SubjectSerializer)
@@ -59,6 +61,7 @@ class SubjectViewSet(viewsets.ModelViewSet):
         """Inscribe al estudiante autenticado en la materia para habilitar sus recursos."""
         subject = self.get_object()
         subject.students.add(request.user)
+        subject.refresh_from_db()
         return Response(self.get_serializer(subject).data, status=status.HTTP_200_OK)
 
     @extend_schema(request=None, responses=SubjectSerializer)
@@ -67,6 +70,30 @@ class SubjectViewSet(viewsets.ModelViewSet):
         """Retira al estudiante autenticado de la materia."""
         subject = self.get_object()
         subject.students.remove(request.user)
+        subject.refresh_from_db()
+        return Response(self.get_serializer(subject).data, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=['post'], permission_classes=[IsManagerOrAdmin], url_path='add-student')
+    def add_student(self, request, pk=None):
+        """Permite al docente titular (o Admin) agregar un estudiante registrado a su materia."""
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+
+        subject = self.get_object()
+        if request.user.role == 'manager' and subject.teacher_id != request.user.id:
+            raise PermissionDenied('Solo puedes inscribir alumnos en tus propias materias.')
+
+        student_id = request.data.get('student_id')
+        try:
+            student = User.objects.get(pk=student_id, role='user', is_active=True)
+        except (User.DoesNotExist, TypeError, ValueError):
+            return Response(
+                {'detail': 'Selecciona un estudiante válido y activo.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        subject.students.add(student)
+        subject.refresh_from_db()
         return Response(self.get_serializer(subject).data, status=status.HTTP_200_OK)
 
 
