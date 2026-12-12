@@ -1,3 +1,5 @@
+// Enrutador principal de TRAMA: separa las páginas de invitados de los paneles con sesión.
+
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';

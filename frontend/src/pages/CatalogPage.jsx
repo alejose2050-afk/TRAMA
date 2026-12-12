@@ -1,3 +1,5 @@
+// Catálogo privado de herramientas y recursos filtrable por materia, categoría y disponibilidad.
+
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { resourcesService } from '../api/services';

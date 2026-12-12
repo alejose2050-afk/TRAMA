@@ -1,3 +1,5 @@
+// Barra superior de navegación: cambia sus opciones según si es visitante o usuario con sesión.
+
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 

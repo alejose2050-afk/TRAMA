@@ -1,3 +1,6 @@
+// Cliente base para conectarse con las APIs de Django.
+// Maneja los tokens guardados en el navegador y renueva la sesión si expira.
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
 
 const ACCESS_KEY = 'trama_access_token';

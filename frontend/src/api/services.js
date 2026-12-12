@@ -1,3 +1,5 @@
+// Funciones agrupadas por módulo (usuarios, recursos y préstamos) para consumir el backend.
+
 import { apiRequest } from './client';
 
 export const authService = {

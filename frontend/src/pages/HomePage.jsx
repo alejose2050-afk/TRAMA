@@ -1,3 +1,5 @@
+// Página de inicio informativa para visitantes sin cuenta o sin sesión iniciada.
+
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { resourcesService } from '../api/services';

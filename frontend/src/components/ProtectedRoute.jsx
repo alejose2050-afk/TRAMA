@@ -1,3 +1,5 @@
+// Protege las páginas internas redirigiendo al login si el usuario no ha iniciado sesión.
+
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 

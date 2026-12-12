@@ -1,3 +1,5 @@
+// Etiquetas visuales de color para mostrar el estado de préstamos y recursos.
+
 export function LoanStatusBadge({ status, label }) {
   const map = {
     pending: 'badge-amber',

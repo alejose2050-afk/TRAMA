@@ -1,4 +1,4 @@
-"""Vistas API REST para categorías, materias y recursos universitarios."""
+"""Vistas de la API para consultar y administrar categorías, materias y recursos."""
 
 from django.db.models import Q
 from drf_spectacular.utils import extend_schema

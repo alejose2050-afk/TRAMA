@@ -1,3 +1,5 @@
+// Pantalla de inicio de sesión mediante correo y contraseña.
+
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';

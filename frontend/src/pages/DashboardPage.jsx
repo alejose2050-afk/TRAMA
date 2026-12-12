@@ -1,3 +1,5 @@
+// Panel principal del usuario autenticado: adapta formularios y tablas según su rol (Estudiante, Docente o Admin).
+
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { authService, loansService, resourcesService } from '../api/services';

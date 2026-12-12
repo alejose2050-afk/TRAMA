@@ -1,7 +1,6 @@
 """
-Comando idempotente para cargar datos iniciales solo cuando la base de datos está vacía.
-Evita que al reiniciar el contenedor Docker se sobrescriban las inscripciones de alumnos,
-roles modificados o nuevos recursos creados durante el uso del sistema.
+Comando para cargar los datos de prueba solo cuando la base de datos está vacía.
+Así evitamos que al reiniciar Docker se borren los alumnos inscritos o los cambios nuevos.
 """
 
 from django.contrib.auth import get_user_model
@@ -13,17 +12,17 @@ User = get_user_model()
 
 
 class Command(BaseCommand):
-    help = 'Carga fixtures iniciales únicamente si aún no existen registros base.'
+    help = 'Carga usuarios, materias y recursos iniciales únicamente si no existen.'
 
     def handle(self, *args, **options):
         if not User.objects.exists():
-            self.stdout.write('Cargando usuarios iniciales (initial_users)...')
+            self.stdout.write('Cargando usuarios iniciales...')
             call_command('loaddata', 'initial_users')
         else:
-            self.stdout.write('Usuarios existentes detectados; se omite initial_users para preservar cambios.')
+            self.stdout.write('Ya existen usuarios registrados; no se recarga initial_users.')
 
         if not Category.objects.exists() or not Subject.objects.exists():
-            self.stdout.write('Cargando categorías, materias y recursos iniciales (initial_resources)...')
+            self.stdout.write('Cargando categorías, materias y recursos iniciales...')
             call_command('loaddata', 'initial_resources')
         else:
-            self.stdout.write('Materias y recursos existentes detectados; se omite initial_resources para preservar inscripciones.')
+            self.stdout.write('Ya existen materias y recursos; se conservan las inscripciones actuales.')

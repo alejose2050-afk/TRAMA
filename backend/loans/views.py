@@ -97,7 +97,7 @@ class LoanRequestViewSet(viewsets.ModelViewSet):
         with transaction.atomic():
             loan = self.get_object()
             self._assert_manager_subject(loan)
-            # Bloqueo optimista/pesimista del recurso para evitar aprobaciones simultáneas
+            # Bloquea el registro del recurso un instante para evitar aprobar dos préstamos al mismo tiempo
             Resource.objects.select_for_update().get(pk=loan.resource_id)
 
             if loan.status != LoanRequest.Status.PENDING:

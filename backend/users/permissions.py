@@ -1,12 +1,12 @@
 """
-Clases de permisos personalizadas (RBAC) para Django REST Framework en TRAMA.
+Permisos personalizados por rol para las rutas de la API.
 """
 
 from rest_framework.permissions import BasePermission
 
 
 class IsAdminRole(BasePermission):
-    """Permite acceso únicamente a usuarios autenticados con rol 'admin' o superusuario."""
+    """Solo permite el paso a usuarios con rol de Administrador."""
 
     message = 'Se requieren permisos de Administrador para realizar esta acción.'
 
@@ -20,9 +20,9 @@ class IsAdminRole(BasePermission):
 
 
 class IsManagerOrAdmin(BasePermission):
-    """Permite acceso a Docentes/Gestores ('manager') y Administradores ('admin')."""
+    """Permite el paso a Docentes/Gestores y Administradores."""
 
-    message = 'Se requieren permisos de Docente/Gestor o Administrador para realizar esta acción.'
+    message = 'Se requieren permisos de Docente o Administrador para realizar esta acción.'
 
     def has_permission(self, request, view):
         user = request.user
@@ -34,9 +34,9 @@ class IsManagerOrAdmin(BasePermission):
 
 
 class IsStudentRole(BasePermission):
-    """Permite solicitar recursos únicamente a usuarios con rol 'user' (Estudiante)."""
+    """Solo permite que los Estudiantes envíen solicitudes de préstamo o se inscriban en materias."""
 
-    message = 'Únicamente los estudiantes pueden registrar solicitudes de préstamo.'
+    message = 'Únicamente los estudiantes pueden realizar esta acción.'
 
     def has_permission(self, request, view):
         user = request.user

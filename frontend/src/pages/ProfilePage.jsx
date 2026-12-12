@@ -1,3 +1,5 @@
+// Pantalla para consultar y editar la información de perfil del usuario actual.
+
 import { useState } from 'react';
 import { authService } from '../api/services';
 import { useAuth } from '../context/AuthContext';

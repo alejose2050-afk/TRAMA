@@ -1,5 +1,5 @@
 """
-Serializers de Django REST Framework para autenticación, registro y perfiles en TRAMA.
+Serializers para inicio de sesión, registro y edición de perfil en la API.
 """
 
 from django.contrib.auth import get_user_model
@@ -68,8 +68,8 @@ class UserMeSerializer(serializers.ModelSerializer):
 
 class RegisterSerializer(serializers.Serializer):
     """
-    Registro público seguro: siempre asigna el rol 'user' (Estudiante)
-    para evitar escalamiento de privilegios desde el cliente.
+    Valida el formulario de registro público.
+    Todas las cuentas nuevas entran con rol de Estudiante ('user') por seguridad.
     """
 
     first_name = serializers.CharField(max_length=150)

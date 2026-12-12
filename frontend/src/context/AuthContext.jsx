@@ -1,3 +1,5 @@
+// Contexto global que mantiene los datos del usuario con sesión activa en toda la aplicación.
+
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { clearTokens, getAccessToken, setTokens } from '../api/client';
 import { authService } from '../api/services';
